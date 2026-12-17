@@ -1,0 +1,11 @@
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+Rplots.pdf
+01_data/raw/*
+!01_data/raw/.gitkeep
+01_data/processed/*
+!01_data/processed/.gitkeep
+03_results/*
+!03_results/.gitkeep

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article."
+title: "Code for: Copy-number-high endometrial carcinomas without TP53 mutation show low estrogen-response and high L1CAM gene expression"
+type: software
+license: MIT
+authors:
+  - family-names: Ebner
+    given-names: Christoph
+    affiliation: "Department of Obstetrics and Gynecology, Medical University of Innsbruck"
+  - family-names: Leitner
+    given-names: Katharina
+  - family-names: Tsibulak
+    given-names: Irina
+  - family-names: Wieser
+    given-names: Verena
+  - family-names: Steger
+    given-names: Katharina
+  - family-names: Feroz
+    given-names: Barin
+  - family-names: Alkatout
+    given-names: Ibrahim
+  - family-names: Zeimet
+    given-names: Alain G.
