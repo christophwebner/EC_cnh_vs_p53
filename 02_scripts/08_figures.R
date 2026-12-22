@@ -81,7 +81,7 @@ p1 <- ggplot() + xlim(0, 12) + ylim(1.6, 10) + theme_void() +
   annotate("label", x = 6, y = 5.55, label = '"Grouping by published copy-number cluster and "*italic("TP53")*" status (mutation or deep deletion)"', parse = TRUE, size = 3.3, linewidth = 0, fill = "white")
 for (k in names(xs)) p1 <- p1 + av(xs[k], 5.0, 4.1) + box(xs[k], 3.0, 2.6, 2.2, "", COLS[k], "white") +
   tl(xs[k], 3.6, sprintf('bold("%s-"*italic("TP53")*"%s")', ifelse(k %in% c("A", "B"), "CN-high", "CN-low"), ifelse(k %in% c("A", "D"), "wt", "mut")), size = 3.6, colour = "white") +
-  tl(xs[k], 3.0, sprintf('bold("%s")', ifelse(k %in% c("A", "D"), "sNSMP", "sp53abn")), size = 3.6, colour = "white") +
+  tl(xs[k], 3.0, if (k %in% c("A", "D")) 'bold("sNSMP")' else 'bold("p53abn")', size = 3.6, colour = "white") +
   tl(xs[k], 2.35, sprintf('bold("n = %d")', gn[k]), size = 3.6, colour = "white")
 ggsave(file.path(DIR_FIG, "Figure1_case_flow.pdf"), p1, width = 9, height = 5.6, device = PDFDEV)
 
