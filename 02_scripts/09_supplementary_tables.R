@@ -156,7 +156,8 @@ tabs$S9 <- list(
       c(comparison = "Comparison", A_risk = "CN-high-TP53wt in high grade or low score, n", n_risk = "High grade or low score, n",
         A_rest = "CN-high-TP53wt in the other tumors, n", n_rest = "Other tumors, n", odds_ratio = "Odds ratio",
         ci_low = "95% CI, lower", ci_high = "95% CI, upper", p = "p"))),
-  note = "Low hormone receptor score: below the midpoint between the medians of CN-high-TP53mut and CN-low-TP53wt tumors.")
+  note = paste("Low hormone receptor score and low ER protein: below the midpoint between the medians of CN-high-TP53mut and",
+               "CN-low-TP53wt tumors for the hormone receptor score and the ER protein z-score, respectively."))
 
 tabs$S10 <- list(
   caption = "Age by copy-number and TP53 status, with a linear model including both and cohort.",
@@ -261,18 +262,25 @@ for (id in names(tabs)) {
   writeData(wb, sh, paste0("Supplementary Table ", id), startRow = 1); addStyle(wb, sh, st_title, rows = 1, cols = 1)
   writeData(wb, sh, t$caption, startRow = 2); mergeCells(wb, sh, cols = 1:max(ncol_max, 6), rows = 2)
   addStyle(wb, sh, st_wrap, rows = 2, cols = 1); setRowHeights(wb, sh, 2, 15 * ceiling(nchar(t$caption) / 120))
-  r <- 4
+  r <- 4; any_small <- FALSE
   for (b in names(t$blocks)) {
     d <- t$blocks[[b]]
     if (nzchar(trimws(b))) { writeData(wb, sh, b, startRow = r); addStyle(wb, sh, st_block, rows = r, cols = 1); r <- r + 1 }
     inf <- lapply(d, function(x) if (is.numeric(x)) which(is.infinite(x)) else integer(0))
     for (j in which(lengths(inf) > 0)) d[[j]][inf[[j]]] <- NA
+    # p values below 1e-16 are written as "< 1e-16": asymptotic p values in this range are not precise,
+    # and wilcox.test() in R 4.6 can return them as 0
+    small <- lapply(seq_along(d), function(j)
+      if (is.numeric(d[[j]]) && grepl("^p( |$|\\()", names(d)[j])) which(d[[j]] < 1e-16) else integer(0))
+    for (j in which(lengths(small) > 0)) d[[j]][small[[j]]] <- NA
     writeData(wb, sh, d, startRow = r, headerStyle = st_head, keepNA = FALSE)
     for (j in which(lengths(inf) > 0)) for (i in inf[[j]]) writeData(wb, sh, "infinite", startCol = j, startRow = r + i)
+    for (j in which(lengths(small) > 0)) for (i in small[[j]]) writeData(wb, sh, "< 1e-16", startCol = j, startRow = r + i)
+    if (any(lengths(small) > 0)) any_small <- TRUE
     setRowHeights(wb, sh, r, 15 * max(1, ceiling(max(nchar(names(d))) / 18)))
     r <- r + nrow(d) + 2
   }
-  note <- paste(t$note, GROUP_NOTE)
+  note <- paste(c(t$note, if (any_small) "p values below 1e-16 are shown as < 1e-16.", GROUP_NOTE), collapse = " ")
   writeData(wb, sh, note, startRow = r); mergeCells(wb, sh, cols = 1:max(ncol_max, 6), rows = r)
   addStyle(wb, sh, st_note, rows = r, cols = 1); setRowHeights(wb, sh, r, 13 * ceiling(nchar(note) / 110))
   setColWidths(wb, sh, 1:ncol_max, c(34, rep(16, ncol_max - 1)))
